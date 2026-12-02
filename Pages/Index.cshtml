@@ -219,7 +219,6 @@
                 {
                     <tr class="table-light fw-bold">
                         <td>Date</td>
-                        @* <td>Compétition</td> *@
                         <td>Stade</td>
                         <td class="text-center">Coeff.</td>
                         <td>Adversaire</td>
@@ -241,9 +240,6 @@
                 {
                     @if (match.Date_of_match != matchDate || lastMatch.Competition != match.Competition || match.Id == matchDTO.Value[0].Id)
                     {
-                        @* <tr class="gap-row">
-                            <td colspan="12" style="height:6px;"></td>
-                        </tr> *@
                         <tr>
                             <td colspan="11" class="text-center fw-bold fs-5">
                                 @match.Competition
@@ -253,7 +249,6 @@
                     }
                     <tr title="@match.Comment">
                         <td>@match.Date_of_match.ToShortDateString()</td>
-                        @* <td>@match.Competition</td> *@
                         <td>@(match.Stage_name ?? "")</td>
                         <td class="text-center">@match.Coefficient.ToString("0.##")</td>
                         <td>

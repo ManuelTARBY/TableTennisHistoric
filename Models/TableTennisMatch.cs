@@ -25,10 +25,10 @@ namespace TableTennisHistoric.Models
         public int? StageId { get; set; } = null;
         [JsonIgnore]
         public Stage? Stage { get; set; } = null;
-        [Column(TypeName = "decimal(6,2)")]
+        [Column(TypeName = "decimal(7,3)")]
         public decimal My_points_at_match { get; set; }
 
-        [Column(TypeName = "decimal(6,2)")]
+        [Column(TypeName = "decimal(7,3)")]
         public decimal Opponent_points_at_match { get; set; }
 
         public MatchResult Result { get; set; }
@@ -40,7 +40,7 @@ namespace TableTennisHistoric.Models
             [Display(Name = "Forfait")] F
         }
 
-        [Column(TypeName = "decimal(6,2)")]
+        [Column(TypeName = "decimal(6,3)")]
         public decimal Points_won { get; set; }
 
         [Column(TypeName = "longtext")]

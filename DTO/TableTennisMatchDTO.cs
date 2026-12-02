@@ -11,15 +11,15 @@ namespace TableTennisHistoric.DTO
         public Decimal Competition_coefficient { get; set; }
         public required string Player_first_name { get; set; }
         public required string Player_last_name { get; set; }
-        [Column(TypeName = "decimal(4,2)")]
+        [Column(TypeName = "decimal(7,3)")]
         public Decimal My_points_at_match { get; set; }
-        [Column(TypeName = "decimal(4,2)")]
+        [Column(TypeName = "decimal(7,3)")]
         public Decimal Opponent_points_at_match { get; set; }
         public string? Comment { get; set; } = null;
         public string? Stage_name { get; set; }
         public enum MatchResult { V, D, F }
         public MatchResult Result { get; set; }
-        [Column(TypeName = "decimal(4,2)")]
+        [Column(TypeName = "decimal(4,3)")]
         public Decimal Points_won { get; set; }
         public string? Sets_detail { get; set; }
     }

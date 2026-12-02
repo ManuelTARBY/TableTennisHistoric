@@ -410,16 +410,16 @@ namespace TableTennisHistoric.Migrations
                         .HasColumnType("date");
 
                     b.Property<decimal>("My_points_at_match")
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("decimal(7,3)");
 
                     b.Property<int>("OpponentId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Opponent_points_at_match")
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("decimal(7,3)");
 
                     b.Property<decimal>("Points_won")
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("decimal(6,3)");
 
                     b.Property<string>("Result")
                         .IsRequired()
