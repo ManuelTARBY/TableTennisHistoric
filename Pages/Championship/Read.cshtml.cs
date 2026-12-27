@@ -70,7 +70,7 @@ namespace TableTennisHistoric.Pages.Championship
 
             if (!SelectedChampionshipId.HasValue)
             {
-                ModelState.AddModelError(nameof(SelectedChampionshipId), "Veuillez sélectionner un championnat.");
+                ModelState.AddModelError(nameof(SelectedChampionshipId), "Veuillez sélectionner un championnat pour afficher le programme des matchs et le classement des équipes.");
                 return Page();
             }
 
@@ -121,6 +121,26 @@ namespace TableTennisHistoric.Pages.Championship
                 GameLost = t.GameLost,
                 GameAverage = t.GameAverage
             }).ToList();
+        }
+
+        public async Task<IActionResult> OnPostDeleteChampionshipAsync()
+        {
+            if (!SelectedChampionshipId.HasValue || SelectedChampionshipId.Value <= 0)
+            {
+                TempData["Error"] = "Aucun championnat sélectionné.";
+                return RedirectToPage();
+            }
+
+            var (success, error) = await _championshipService.DeleteChampionshipAsync(SelectedChampionshipId.Value);
+
+            if (!success)
+            {
+                TempData["Error"] = error ?? "Erreur lors de la suppression du championnat.";
+                return RedirectToPage();
+            }
+
+            TempData["Success"] = "Le championnat et toutes ses données associées ont été supprimés.";
+            return RedirectToPage();
         }
     }
 }

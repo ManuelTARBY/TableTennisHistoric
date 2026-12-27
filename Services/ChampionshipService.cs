@@ -142,6 +142,50 @@ namespace TableTennisHistoric.Services
             }
         }
 
+        public async Task<(bool Success, string? Error)> DeleteChampionshipAsync(int championshipId)
+        {
+            var championship = await _context.Championship.FindAsync(championshipId);
+            if (championship == null)
+            {
+                return (false, "Championnat introuvable.");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // 1. Supprimer les matchs associés
+                var matches = await _context.ChampionshipMatch
+                    .Where(m => m.ChampionshipId == championshipId)
+                    .ToListAsync();
+                if (matches.Count > 0)
+                {
+                    _context.ChampionshipMatch.RemoveRange(matches);
+                }
+
+                // 2. Supprimer les équipes inscrites dans ce championnat
+                var teams = await _context.ChampionshipTeam
+                    .Where(t => t.ChampionshipId == championshipId)
+                    .ToListAsync();
+                if (teams.Count > 0)
+                {
+                    _context.ChampionshipTeam.RemoveRange(teams);
+                }
+
+                // 3. Supprimer le championnat lui-même
+                _context.Championship.Remove(championship);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return (false, $"Erreur lors de la suppression : {ex.Message}");
+            }
+        }
+
         public async Task<List<object>> GetTeamsByClubAsync(int clubId)
         {
             return await _context.Team

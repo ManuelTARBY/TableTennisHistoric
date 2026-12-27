@@ -6,29 +6,87 @@
 
 <h1 class="mb-4 text-center">Affichage championnats</h1>
 
-<div class="row mb-4">
+<div class="row mb-4 align-items-start">
     <div class="col-md-8">
-        <form method="post" asp-page-handler="SelectChampionship">
-            <div class="input-group">
-                <select asp-for="SelectedChampionshipId"
-                        class="form-select"
-                        asp-items="Model.ChampionshipSelectList"
-                        onchange="this.form.submit()">
-                    <option value="">-- Choisir un championnat --</option>
-                </select>
-            </div>
+        <div class="d-flex gap-2">
+            <!-- Formulaire de sélection -->
+            <form method="post" asp-page-handler="SelectChampionship" class="flex-grow-1">
+                <div class="input-group">
+                    <select asp-for="SelectedChampionshipId"
+                            class="form-select"
+                            asp-items="Model.ChampionshipSelectList"
+                            onchange="this.form.submit()">
+                        <option value="">-- Choisir un championnat --</option>
+                    </select>
+                </div>
+                <span asp-validation-for="SelectedChampionshipId" class="text-danger"></span>
+            </form>
 
-            <span asp-validation-for="SelectedChampionshipId" class="text-danger"></span>
-        </form>
+            <!-- Bouton Supprimer (désactivé si aucun championnat sélectionné) -->
+            @if (Model.Championship != null)
+            {
+                <button type="button"
+                        class="btn btn-danger text-nowrap"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteChampionshipModal">
+                    Supprimer
+                </button>
+            }
+            @* else
+            {
+                <button type="button" class="btn btn-danger text-nowrap" disabled>
+                    Supprimer
+                </button>
+            } *@
+        </div>
     </div>
 
     <div class="col-md-4 text-end">
         @if (TempData["Success"] != null)
         {
-            <div class="alert alert-success mb-0">@TempData["Success"]</div>
+            <div class="alert alert-success mb-0 py-2">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mb-0 py-2">@TempData["Error"]</div>
         }
     </div>
 </div>
+
+<!-- Modale de confirmation de suppression -->
+@if (Model.Championship != null)
+{
+    <div class="modal fade" id="deleteChampionshipModal" tabindex="-1" aria-labelledby="deleteChampionshipModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteChampionshipModalLabel">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Voulez-vous vraiment supprimer le championnat suivant ?</p>
+                    <p class="fw-bold mb-2">
+                        @Model.Championship.Season?.Name
+                        |
+                        @Models.Championship.RankLabels.GetValueOrDefault(Model.Championship.Rank, Model.Championship.Rank.ToString())
+                        @Model.Championship.Level
+                        | Poule @Model.Championship.ChampionshipGroup
+                    </p>
+                    <p class="text-danger mb-0">
+                        <small>⚠️ Cette action supprimera également toutes les équipes inscrites et tous les matchs associés. Elle est irréversible.</small>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" asp-page-handler="DeleteChampionship" class="d-inline">
+                        <input type="hidden" name="SelectedChampionshipId" value="@Model.Championship.Id" />
+                        <button type="submit" class="btn btn-danger">Oui, supprimer définitivement</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 
 @if (Model.Championship != null)
@@ -148,10 +206,7 @@
         <button type="submit" class="btn btn-success">Enregistrer les scores</button>
     </form>
 }
-else
-{
-    <p class="text-muted">Sélectionne un championnat pour afficher ses matches et son classement.</p>
-}
+
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
