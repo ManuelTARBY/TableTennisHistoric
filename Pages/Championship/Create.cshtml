@@ -5,7 +5,34 @@
 }
 
 <div>
+    <!-- ==================== SECTION 1 : CRÉER UN CHAMPIONNAT ==================== -->
     <h2 class="my-4">Créer un championnat</h2>
+
+    @if (!string.IsNullOrEmpty(Model.ChampionshipErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.ChampionshipErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ChampionshipSuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.ChampionshipSuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <p class="mb-0">@error.ErrorMessage</p>
+            }
+        </div>
+    }
 
     <form method="post" asp-page-handler="CreateChampionship">
 
@@ -140,7 +167,27 @@
 
     </form>
 
+    <hr class="my-5" />
+
+    <!-- ==================== SECTION 2 : ASSIGNER LES ÉQUIPES ==================== -->
     <h2 class="my-4">Assigner les équipes</h2>
+
+    @if (!string.IsNullOrEmpty(Model.TeamsErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.TeamsErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.TeamsSuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.TeamsSuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    }
+
     <form method="post" asp-page-handler="SelectTeamCount">
         <div class="row">
             <div class="col-4">
@@ -149,7 +196,8 @@
                     <option value="">-- Sélectionnez --</option>
                     @foreach (var c in Model.Championships)
                     {
-                        <option value="@c.Id">@c.Season.Name Phase @c.Phase @Model.RankLabels[c.Rank][0]@c.Level Poule @c.ChampionshipGroup</option>
+                        var rankLabel = Model.RankLabels.GetValueOrDefault(c.Rank, "?");
+                        <option value="@c.Id">@c.Season?.Name Phase @c.Phase @rankLabel[0]@c.Level Poule @c.ChampionshipGroup</option>
                     }
                 </select>
             </div>
@@ -214,7 +262,6 @@
 
             <button type="submit" class="btn btn-success">Enregistrer les équipes</button>
         </form>
-
     }
 </div>
 
@@ -237,4 +284,3 @@
         });
     });
 </script>
-

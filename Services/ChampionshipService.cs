@@ -51,7 +51,12 @@ namespace TableTennisHistoric.Services
         {
             var seasons = await _context.Season.OrderByDescending(s => s.Name).ToListAsync();
             var seasonSelectList = new SelectList(seasons, "Id", "Name");
-            var championships = await _context.Championship.OrderByDescending(c => c.Beginning).ToListAsync();
+
+            var championships = await _context.Championship
+                .Include(c => c.Season)
+                .OrderByDescending(c => c.Beginning)
+                .ToListAsync();
+
             var clubs = await _context.Club.OrderBy(c => c.Name).ToListAsync();
 
             return (seasonSelectList, championships, clubs);
@@ -63,11 +68,19 @@ namespace TableTennisHistoric.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task SaveTeamsAndGenerateMatchesAsync(int championshipId, List<ChampionshipTeam> teamLines)
+        public async Task<(bool Success, string? Error)> SaveTeamsAndGenerateMatchesAsync(int championshipId, List<ChampionshipTeam> teamLines)
         {
-            _context.ChampionshipTeam.AddRange(teamLines);
-            await _context.SaveChangesAsync();
+            if (teamLines == null || teamLines.Count < 2)
+            {
+                return (false, "Veuillez sélectionner au moins 2 équipes.");
+            }
 
+            if (teamLines.Any(t => t.TeamId <= 0))
+            {
+                return (false, "Toutes les équipes doivent être sélectionnées.");
+            }
+
+            // 1. Vérifier le format AVANT d'écrire en base
             int nbOfTeam = teamLines.Count % 2 == 0 ? teamLines.Count : teamLines.Count + 1;
 
             var formats = await _context.ChampionshipFormat
@@ -75,33 +88,58 @@ namespace TableTennisHistoric.Services
                 .OrderBy(cf => cf.Matchday)
                 .ToListAsync();
 
-            var matches = new List<ChampionshipMatch>();
-
-            foreach (var format in formats)
+            if (formats.Count == 0)
             {
-                string[] homeList = format.Home.Split(',');
-                string[] awayList = format.Away.Split(',');
-
-                for (int i = 0; i < homeList.Length; i++)
-                {
-                    int homeNumber = int.Parse(homeList[i]);
-                    int awayNumber = int.Parse(awayList[i]);
-
-                    var homeTeam = teamLines.First(ct => ct.Number == homeNumber);
-                    var awayTeam = teamLines.First(ct => ct.Number == awayNumber);
-
-                    matches.Add(new ChampionshipMatch
-                    {
-                        ChampionshipId = championshipId,
-                        Matchday = format.Matchday,
-                        Home_teamId = homeTeam.Id,
-                        Away_teamId = awayTeam.Id
-                    });
-                }
+                return (false, $"Le format à {nbOfTeam} équipes n'a pas été trouvé dans la base de données.");
             }
 
-            _context.ChampionshipMatch.AddRange(matches);
-            await _context.SaveChangesAsync();
+            // 2. Utiliser une transaction pour garantir la cohérence équipes + matchs
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                _context.ChampionshipTeam.AddRange(teamLines);
+                await _context.SaveChangesAsync();
+
+                var matches = new List<ChampionshipMatch>();
+
+                foreach (var format in formats)
+                {
+                    string[] homeList = format.Home.Split(',');
+                    string[] awayList = format.Away.Split(',');
+
+                    for (int i = 0; i < homeList.Length; i++)
+                    {
+                        int homeNumber = int.Parse(homeList[i]);
+                        int awayNumber = int.Parse(awayList[i]);
+
+                        // FirstOrDefault gère le cas d'une équipe exemptée (nombre impair)
+                        var homeTeam = teamLines.FirstOrDefault(ct => ct.Number == homeNumber);
+                        var awayTeam = teamLines.FirstOrDefault(ct => ct.Number == awayNumber);
+
+                        if (homeTeam == null || awayTeam == null)
+                            continue;
+
+                        matches.Add(new ChampionshipMatch
+                        {
+                            ChampionshipId = championshipId,
+                            Matchday = format.Matchday,
+                            Home_teamId = homeTeam.Id,
+                            Away_teamId = awayTeam.Id
+                        });
+                    }
+                }
+
+                _context.ChampionshipMatch.AddRange(matches);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return (false, $"Erreur lors de l'enregistrement des équipes et des matchs : {ex.Message}");
+            }
         }
 
         public async Task<List<object>> GetTeamsByClubAsync(int clubId)

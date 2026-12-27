@@ -32,6 +32,13 @@ namespace TableTennisHistoric.Pages.Championship
         public SelectList SeasonSelectList { get; set; }
         public Dictionary<int, string> RankLabels => Models.Championship.RankLabels;
 
+        // Messages persistants après un RedirectToPage()
+        [TempData] public string? ChampionshipSuccessMessage { get; set; }
+        [TempData] public string? ChampionshipErrorMessage { get; set; }
+
+        [TempData] public string? TeamsSuccessMessage { get; set; }
+        [TempData] public string? TeamsErrorMessage { get; set; }
+
         public class TeamLineModel
         {
             public int Number { get; set; }
@@ -49,6 +56,18 @@ namespace TableTennisHistoric.Pages.Championship
         {
             await LoadBaseDataAsync();
 
+            if (SelectedChampionshipId <= 0)
+            {
+                TeamsErrorMessage = "Veuillez sélectionner un championnat.";
+                return Page();
+            }
+
+            if (TeamCount <= 0)
+            {
+                TeamsErrorMessage = "Veuillez saisir un nombre d'équipes valide.";
+                return Page();
+            }
+
             TeamLines = Enumerable.Range(1, TeamCount)
                 .Select(i => new TeamLineModel { Number = i })
                 .ToList();
@@ -60,6 +79,8 @@ namespace TableTennisHistoric.Pages.Championship
         {
             if (!ModelState.IsValid)
             {
+                TeamsErrorMessage = "Les données envoyées pour les équipes sont invalides.";
+                TeamsSuccessMessage = null;
                 await LoadBaseDataAsync();
                 return Page();
             }
@@ -71,31 +92,62 @@ namespace TableTennisHistoric.Pages.Championship
                 Number = tlm.Number
             }).ToList();
 
-            await _championshipService.SaveTeamsAndGenerateMatchesAsync(SelectedChampionshipId, teamLines);
+            var (success, error) = await _championshipService.SaveTeamsAndGenerateMatchesAsync(SelectedChampionshipId, teamLines);
+
+            if (!success)
+            {
+                TeamsErrorMessage = string.IsNullOrWhiteSpace(error)
+                    ? "Une erreur est survenue lors de l'enregistrement des équipes."
+                    : error;
+                TeamsSuccessMessage = null;
+
+                await LoadBaseDataAsync();
+                return Page();
+            }
+
+            TeamsSuccessMessage = "Les équipes ont été enregistrées et les matchs générés avec succès.";
 
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostCreateChampionship()
         {
-            if (!ModelState.IsValid)
+            if (CSSeasonId <= 0 || CSPhase <= 0 || CSRank <= 0 || CSLevel <= 0 || CSGroup <= 0)
             {
+                ChampionshipErrorMessage = "Veuillez renseigner la saison, la phase, le rang, le niveau et la poule pour pouvoir créer un championnat.";
                 await LoadBaseDataAsync();
                 return Page();
             }
 
-            await _championshipService.CreateChampionshipAsync(new Models.Championship
+            if (!ModelState.IsValid)
             {
-                SeasonId = CSSeasonId,
-                Phase = CSPhase,
-                Rank = CSRank,
-                Level = CSLevel,
-                ChampionshipGroup = CSGroup,
-                Beginning = CSBeginning,
-                Ending = CSEnding
-            });
+                ChampionshipErrorMessage = "Veuillez vérifier les champs du formulaire de création.";
+                await LoadBaseDataAsync();
+                return Page();
+            }
 
-            return RedirectToPage();
+            try
+            {
+                await _championshipService.CreateChampionshipAsync(new Models.Championship
+                {
+                    SeasonId = CSSeasonId,
+                    Phase = CSPhase,
+                    Rank = CSRank,
+                    Level = CSLevel,
+                    ChampionshipGroup = CSGroup,
+                    Beginning = CSBeginning,
+                    Ending = CSEnding
+                });
+
+                ChampionshipSuccessMessage = "Le championnat a été créé avec succès.";
+                return RedirectToPage();
+            }
+            catch (Exception ex)
+            {
+                ChampionshipErrorMessage = $"Erreur lors de la création du championnat : {ex.Message}";
+                await LoadBaseDataAsync();
+                return Page();
+            }
         }
 
         public async Task<JsonResult> OnGetTeamsByClubAsync(int clubId)

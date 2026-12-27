@@ -13,7 +13,7 @@ namespace TableTennisHistoric.Services.Interfaces
         ChampionshipDTO ConvertChampionShipToChampionshipDTO(Championship championship);
         Task<(SelectList SeasonSelectList, List<Championship> Championships, List<Club> Clubs)> GetCreatePageDataAsync();
         Task CreateChampionshipAsync(Championship championship);
-        Task SaveTeamsAndGenerateMatchesAsync(int championshipId, List<ChampionshipTeam> teamLines);
+        Task<(bool Success, string? Error)> SaveTeamsAndGenerateMatchesAsync(int championshipId, List<ChampionshipTeam> teamLines);
         Task<List<object>> GetTeamsByClubAsync(int clubId);
         Task<List<SelectListItem>> GetChampionshipSelectListAsync();
         Task SaveScoresAsync(List<(int Id, int? HomeScore, int? AwayScore)> scores);
