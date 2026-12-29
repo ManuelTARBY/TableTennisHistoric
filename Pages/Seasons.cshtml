@@ -122,15 +122,66 @@
                            class="form-control form-control-sm text-center"
                            style="width: 90px;" step="0.01" />
                 </td>
-                <td class="text-center">
+                <td class="text-center text-nowrap">
                     <button type="submit"
                             form="update-form-@s.Id"
-                            class="btn btn-sm btn-outline-warning"
+                            class="btn btn-sm btn-outline-warning me-1"
                             title="Enregistrer">
                         <i class="bi bi-save"></i>
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            title="Supprimer"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteSeasonModal"
+                            data-season-id="@s.Id"
+                            data-season-name="@s.Name">
+                        <i class="bi bi-trash"></i>
                     </button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
+<!-- Modale de confirmation de suppression -->
+<div class="modal fade" id="deleteSeasonModal" tabindex="-1" aria-labelledby="deleteSeasonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteSeasonModalLabel">Confirmer la suppression</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>Voulez-vous vraiment supprimer la saison <strong id="modalSeasonName"></strong> ?</p>
+                <p class="text-danger mb-0">
+                    <small>⚠️ Cette action supprimera également tous les championnats, équipes et matchs associés à cette saison. Elle est irréversible.</small>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form method="post" asp-page-handler="Delete" class="d-inline">
+                    <input type="hidden" id="modalSeasonId" name="id" value="" />
+                    <button type="submit" class="btn btn-danger">Oui, supprimer définitivement</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteSeasonModal = document.getElementById('deleteSeasonModal');
+        if (deleteSeasonModal) {
+            deleteSeasonModal.addEventListener('show.bs.modal', event => {
+                const button = event.relatedTarget;
+                const seasonId = button.getAttribute('data-season-id');
+                const seasonName = button.getAttribute('data-season-name');
+
+                document.getElementById('modalSeasonId').value = seasonId;
+                document.getElementById('modalSeasonName').textContent = seasonName;
+            });
+        }
+    </script>
+}

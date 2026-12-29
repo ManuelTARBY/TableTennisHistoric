@@ -131,5 +131,62 @@ namespace TableTennisHistoric.Services
             await _context.SaveChangesAsync();
             return (true, null);
         }
+
+        public async Task<(bool Success, string? Error)> DeleteSeasonAsync(int seasonId)
+        {
+            var season = await _context.Season.FindAsync(seasonId);
+            if (season == null)
+            {
+                return (false, "Saison introuvable.");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // 1. Récupérer les championnats liés à cette saison
+                var championships = await _context.Championship
+                    .Where(c => c.SeasonId == seasonId)
+                    .ToListAsync();
+
+                var championshipIds = championships.Select(c => c.Id).ToList();
+
+                if (championshipIds.Count > 0)
+                {
+                    // 2. Supprimer les matchs de ces championnats
+                    var matches = await _context.ChampionshipMatch
+                        .Where(m => championshipIds.Contains(m.ChampionshipId))
+                        .ToListAsync();
+                    if (matches.Count > 0)
+                    {
+                        _context.ChampionshipMatch.RemoveRange(matches);
+                    }
+
+                    // 3. Supprimer les équipes inscrites dans ces championnats
+                    var teams = await _context.ChampionshipTeam
+                        .Where(t => championshipIds.Contains(t.ChampionshipId))
+                        .ToListAsync();
+                    if (teams.Count > 0)
+                    {
+                        _context.ChampionshipTeam.RemoveRange(teams);
+                    }
+
+                    // 4. Supprimer les championnats
+                    _context.Championship.RemoveRange(championships);
+                }
+
+                // 5. Supprimer la saison
+                _context.Season.Remove(season);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return (false, $"Erreur lors de la suppression de la saison : {ex.Message}");
+            }
+        }
     }
 }

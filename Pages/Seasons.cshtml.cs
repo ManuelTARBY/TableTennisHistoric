@@ -87,5 +87,27 @@ namespace TableTennisHistoric.Pages
             // Redirection (qui va reconstruire proprement un modèle tout neuf)
             return RedirectToPage();
         }
+
+        public async Task<IActionResult> OnPostDeleteAsync(int id)
+        {
+            if (id <= 0)
+            {
+                ModelState.AddModelError(string.Empty, "Identifiant de saison invalide.");
+                await OnGetAsync();
+                return Page();
+            }
+
+            var (success, error) = await _seasonService.DeleteSeasonAsync(id);
+
+            if (!success)
+            {
+                ModelState.AddModelError(string.Empty, error ?? "Erreur lors de la suppression de la saison.");
+                await OnGetAsync();
+                return Page();
+            }
+
+            SuccessMessage = "La saison et toutes ses données associées ont été supprimées.";
+            return RedirectToPage();
+        }
     }
 }
