@@ -89,6 +89,13 @@ namespace TableTennisHistoric.Pages
                 Input.CompetitionId = lastCompetitionId.Value;
             }
 
+            // Restaure le dernier niveau de la compétition sélectionné
+            var lastCompetitionSupplementId = HttpContext.Session.GetInt32("LastCompetitionSupplementId");
+            if (lastCompetitionSupplementId.HasValue)
+            {
+                Input.CompetitionSupplementId = lastCompetitionSupplementId.Value;
+            }
+
             await LoadSelectListsAsync();
         }
 
@@ -161,6 +168,14 @@ namespace TableTennisHistoric.Pages
             HttpContext.Session.SetString("LastMatchDate",
                 Input.Date_match.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
             HttpContext.Session.SetInt32("LastCompetitionId", Input.CompetitionId);
+            if (Input.CompetitionSupplementId.HasValue)
+            {
+                HttpContext.Session.SetInt32("LastCompetitionSupplementId", Input.CompetitionSupplementId.Value);
+            }
+            else
+            {
+                HttpContext.Session.Remove("LastCompetitionSupplementId");
+            }
 
             return RedirectToPage();
         }
