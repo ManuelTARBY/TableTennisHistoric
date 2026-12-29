@@ -36,14 +36,14 @@ namespace TableTennisHistoric.Services
             if (playerMe != null)
             {
                 data.PlayerSeason = await _playerService.GetPlayerSeasonByPlayerAndSeasonAsync(playerMe, season);
-                data.PointsBeginningSeason = data.PlayerSeason?.Points_start;
+                data.PointsBeginningSeason = data.PlayerSeason?.Points_start ?? 500m;
             }
 
-            data.MonthlyPoints = data.PointsBeginningSeason ?? 0;
+            data.MonthlyPoints = data.PointsBeginningSeason ?? 500m;
 
             for (int i = 0; i < 12; i++)
             {
-                data.MonthliesPointsOrdered.Add(season.Start_date.AddMonths(i), i == 0 ? data.PointsBeginningSeason : 0);
+                data.MonthliesPointsOrdered.Add(season.Start_date.AddMonths(i), i == 0 ? data.MonthlyPoints : 0);
             }
 
             var detailedResults = new Dictionary<string, int>
@@ -156,21 +156,22 @@ namespace TableTennisHistoric.Services
 
                     if (currentDate.Month == 1 || currentDate.Month == 7)
                     {
-                        decimal drift = currentDate.Month == 1 ? (season.p1_drift ?? 0) : (season.p2_drift ?? 0);
-                        decimal pointsAfterDrift = Math.Max(Math.Ceiling((decimal)data.MonthliesPointsOrdered[currentDate] - drift), 500);
 
-                        // Si on est en juillet, on n'affiche pas le classement mensuel mais le classement officiel (mensuel - dérive avec application de l'arrondi)
+                        decimal currentPoints = data.MonthliesPointsOrdered[currentDate] ?? 500m;
+                        decimal drift = currentDate.Month == 1 ? (season.p1_drift ?? 0) : (season.p2_drift ?? 0);
+                        decimal pointsAfterDrift = Math.Max(Math.Ceiling(currentPoints - drift), 500m);
+
                         if (currentDate.Month == 7)
                         {
                             data.MonthliesPointsOrdered[currentDate] = pointsAfterDrift;
                         }
                         else
                         {
-                            data.MonthliesPointsOrdered[currentDate] = Math.Max((decimal)data.MonthliesPointsOrdered[currentDate] - drift, 500);
+                            data.MonthliesPointsOrdered[currentDate] = Math.Max(currentPoints - drift, 500m);
                         }
 
-                        // Met à jour le classement officiel de mi-saison si la date de fin de phase 1 est passée et que les points officiels de mi-saison ne sont pas renseignés
-                        if (DateOnly.FromDateTime(DateTime.Today) > season.Phase1_End_date && data.PointsMiddleOfSeason == null)
+                        // Protéger la mise à jour en base si PlayerSeason est null
+                        if (data.PlayerSeason != null && DateOnly.FromDateTime(DateTime.Today) > season.Phase1_End_date && data.PointsMiddleOfSeason == null)
                         {
                             data.PlayerSeason.Points_middle = pointsAfterDrift;
                             _context.PlayerSeason.Update(data.PlayerSeason);
