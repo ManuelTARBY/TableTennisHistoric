@@ -37,6 +37,7 @@ namespace TableTennisHistoric.Pages.Players
         public SelectList Clubs { get; set; } = null!;
         public SelectList Seasons { get; set; } = null!;
 
+        [TempData]
         public string? SuccessMessage { get; set; }
 
         public int MissingPlayerSeasonsCount { get; set; }
@@ -44,9 +45,6 @@ namespace TableTennisHistoric.Pages.Players
         public async Task OnGetAsync()
         {
             await LoadSelectListsAsync();
-
-            var missing = await _playerService.GetMissingPlayerSeasonsAsync();
-            MissingPlayerSeasonsCount = missing.Count;
         }
 
         public async Task<IActionResult> OnPostCreateAsync()
@@ -78,15 +76,14 @@ namespace TableTennisHistoric.Pages.Players
             }
 
             SuccessMessage = "L'affiliation a été créée avec succès.";
-            SelectedPlayerId = null;
-            SelectedClubId = 0;
-            SelectedSeasonId = null;
-            SelectedCategory = null;
-            StartPoints = 0;
-            MiddlePoints = 0;
-            ModelState.Clear();
-            await LoadSelectListsAsync();
-            return Page();
+
+            var remainingMissing = await _playerService.GetMissingPlayerSeasonsAsync();
+            if (remainingMissing.Any())
+            {
+                return RedirectToPage("/Players/MissingPlayerSeasons");
+            }
+
+            return RedirectToPage();
         }
 
         private async Task LoadSelectListsAsync()
@@ -95,6 +92,9 @@ namespace TableTennisHistoric.Pages.Players
             Players = lists.Players;
             Clubs = lists.Clubs;
             Seasons = lists.Seasons;
+
+            var missing = await _playerService.GetMissingPlayerSeasonsAsync();
+            MissingPlayerSeasonsCount = missing.Count;
         }
     }
 }
