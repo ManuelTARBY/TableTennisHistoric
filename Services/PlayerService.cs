@@ -160,6 +160,53 @@ namespace TableTennisHistoric.Services
                 .FirstOrDefaultAsync(ps => ps.PlayerId == player.Id && ps.SeasonId == season.Id);
         }
 
+        public async Task<List<MissingPlayerSeasonDTO>> GetMissingPlayerSeasonsAsync()
+        {
+            // 1. On récupère les matchs avec leur adversaire et la saison déduite de la date
+            var matchPlayerSeasons = await _context.TableTennisMatch
+                .Select(m => new
+                {
+                    m.OpponentId,
+                    OpponentName = m.Opponent.First_name + " " + m.Opponent.Last_name,
+                    m.Date_match,
+                    Season = _context.Season
+                        .Where(s => m.Date_match >= s.Start_date
+                                 && m.Date_match <= s.End_date)
+                        .FirstOrDefault()
+                })
+                .Where(x => x.Season != null)
+                .ToListAsync();
+
+            // 2. On charge tous les couples (PlayerId, SeasonId) déjà existants en base
+            var existingPlayerSeasons = await _context.PlayerSeason
+                .Select(ps => new { ps.PlayerId, ps.SeasonId })
+                .ToListAsync();
+
+            var existingSet = existingPlayerSeasons
+                .Select(x => (x.PlayerId, x.SeasonId))
+                .ToHashSet();
+
+            // 3. On dédoublonne par (PlayerId, SeasonId) et on garde uniquement les absents
+            return matchPlayerSeasons
+                .GroupBy(x => new { x.OpponentId, SeasonId = x.Season!.Id })
+                .Where(g => !existingSet.Contains((g.Key.OpponentId, g.Key.SeasonId)))
+                .Select(g =>
+                {
+                    var firstMatch = g.OrderBy(m => m.Date_match).First();
+                    return new MissingPlayerSeasonDTO
+                    {
+                        PlayerId = g.Key.OpponentId,
+                        PlayerName = firstMatch.OpponentName,
+                        SeasonId = g.Key.SeasonId,
+                        SeasonName = firstMatch.Season!.Name,
+                        FirstMatchDate = firstMatch.Date_match
+                    };
+                })
+                .OrderByDescending(x => x.SeasonId)
+                .ThenBy(x => x.PlayerName)
+                .ToList();
+        }
+
         public async Task<List<PlayerWithClubDTO>> GetPlayersWithClubBySeasonAsync(Season season)
         {
             return await _context.Player

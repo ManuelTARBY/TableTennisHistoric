@@ -16,13 +16,13 @@ namespace TableTennisHistoric.Pages.Players
         }
 
         [BindProperty(SupportsGet = true)]
-        public int SelectedPlayerId { get; set; }
+        public int? SelectedPlayerId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public int? SelectedSeasonId { get; set; }
 
         [BindProperty]
         public int SelectedClubId { get; set; }
-
-        [BindProperty]
-        public int SelectedSeasonId { get; set; }
 
         [BindProperty]
         public decimal StartPoints { get; set; }
@@ -39,14 +39,21 @@ namespace TableTennisHistoric.Pages.Players
 
         public string? SuccessMessage { get; set; }
 
+        public int MissingPlayerSeasonsCount { get; set; }
+
         public async Task OnGetAsync()
         {
             await LoadSelectListsAsync();
+
+            var missing = await _playerService.GetMissingPlayerSeasonsAsync();
+            MissingPlayerSeasonsCount = missing.Count;
         }
 
         public async Task<IActionResult> OnPostCreateAsync()
         {
-            if (SelectedPlayerId == 0 || SelectedClubId == 0 || SelectedSeasonId == 0)
+            if (!SelectedPlayerId.HasValue || SelectedPlayerId == 0 ||
+                SelectedClubId == 0 || SelectedClubId == 0 ||
+                !SelectedSeasonId.HasValue || SelectedSeasonId == 0)
             {
                 ModelState.AddModelError(string.Empty, "Tous les champs sont obligatoires.");
                 await LoadSelectListsAsync();
@@ -55,8 +62,8 @@ namespace TableTennisHistoric.Pages.Players
 
             var (success, error) = await _playerService.CreatePlayerSeasonAsync(new PlayerSeason
             {
-                PlayerId = SelectedPlayerId,
-                SeasonId = SelectedSeasonId,
+                PlayerId = SelectedPlayerId.Value,
+                SeasonId = SelectedSeasonId.Value,
                 ClubId = SelectedClubId,
                 Category = SelectedCategory!.Value,
                 Points_start = StartPoints,
@@ -71,9 +78,9 @@ namespace TableTennisHistoric.Pages.Players
             }
 
             SuccessMessage = "L'affiliation a été créée avec succès.";
-            SelectedPlayerId = 0;
+            SelectedPlayerId = null;
             SelectedClubId = 0;
-            SelectedSeasonId = 0;
+            SelectedSeasonId = null;
             SelectedCategory = null;
             StartPoints = 0;
             MiddlePoints = 0;

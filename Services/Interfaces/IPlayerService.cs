@@ -20,6 +20,7 @@ namespace TableTennisHistoric.Services.Interfaces
         Task<PlayerSeason?> GetPlayerSeasonByPlayerIdAndSeasonIdAsync(int playerId, int seasonId);
         Task<PlayerSeason> GetPlayerSeasonByPlayerAndSeasonAsync(Player player, Season season);
         Task<PlayerSeason?> GetPlayerSeasonAsync(Player player, Season season);
+        Task<List<MissingPlayerSeasonDTO>> GetMissingPlayerSeasonsAsync();
         Task<List<PlayerWithClubDTO>> GetPlayersWithClubBySeasonAsync(Season season);
         Task<RankingHistoryDTO> GetRankingHistoryByPlayerIdAsync(int? playerId);
         Task<SelectList> GetOpponentsSelectListAsync();

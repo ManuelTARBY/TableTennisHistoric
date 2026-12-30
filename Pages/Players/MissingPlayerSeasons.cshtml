@@ -1,0 +1,54 @@
+﻿@page
+@model TableTennisHistoric.Pages.Players.MissingPlayerSeasonsModel
+@{
+    ViewData["Title"] = "PlayerSeason manquants";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Affiliations manquantes (@Model.MissingPlayerSeasons.Count)</h2>
+        <a asp-page="/Players/Affiliate" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Retour à l'affiliation
+        </a>
+    </div>
+
+    @if (!Model.MissingPlayerSeasons.Any())
+    {
+        <div class="alert alert-success">
+            Tous les adversaires rencontrés en match possèdent une affiliation pour la saison correspondante.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Saison</th>
+                        <th>Joueur (Adversaire)</th>
+                        <th>Premier match enregistré</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MissingPlayerSeasons)
+                    {
+                        <tr>
+                            <td><span class="badge bg-secondary">@item.SeasonName</span></td>
+                            <td>@item.PlayerName</td>
+                            <td>@item.FirstMatchDate.ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">
+                                <a asp-page="/Players/Affiliate"
+                                   asp-route-SelectedPlayerId="@item.PlayerId"
+                                   asp-route-SelectedSeasonId="@item.SeasonId"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Affilier
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
