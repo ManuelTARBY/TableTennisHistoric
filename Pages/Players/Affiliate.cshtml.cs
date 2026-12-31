@@ -25,10 +25,10 @@ namespace TableTennisHistoric.Pages.Players
         public int SelectedClubId { get; set; }
 
         [BindProperty]
-        public decimal StartPoints { get; set; }
+        public decimal StartPoints { get; set; } = 500m;
 
         [BindProperty]
-        public decimal MiddlePoints { get; set; }
+        public decimal MiddlePoints { get; set; } = 500m;
 
         [BindProperty]
         public PlayerSeason.PlayerCategory? SelectedCategory { get; set; }

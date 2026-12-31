@@ -43,6 +43,7 @@ namespace TableTennisHistoric.Pages
         public decimal SmallestPointGapWithDefeat { get; set; }
         public string ResultSmallestPointGap { get; set; }
         public decimal MatchWithSets { get; set; } = 0;
+        public bool HasPlayerSeason { get; set; }
         public List<SelectListItem> SeasonsSelectList { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
@@ -146,6 +147,7 @@ namespace TableTennisHistoric.Pages
             MonthLabels = data.MonthLabels;
             MonthValues = data.MonthValues;
             RankingMaxValue = data.RankingMaxValue;
+            HasPlayerSeason = data.PlayerSeason != null;
         }
 
         public async Task<IActionResult> OnPostCreateSeasonAutomaticallyAsync()

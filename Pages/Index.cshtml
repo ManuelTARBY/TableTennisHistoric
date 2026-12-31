@@ -52,6 +52,24 @@
     Points virtuels : @(Model.VirtualPoints?.ToString("0.###") ?? "-")
 </h3>
 
+<!-- Affichage d'une alerte si le joueur n'est pas affilié pour la saison sélectionnée -->
+@if (!Model.HasPlayerSeason && Model.SeasonDTO != null)
+{
+    <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 px-3 mx-auto mb-4 small"
+         style="max-width: 650px;" role="alert">
+        <div>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Aucune affiliation enregistrée pour la <strong>@Model.SeasonDTO.Name</strong>.
+        </div>
+        <a asp-page="/Players/Affiliate"
+           asp-route-SelectedPlayerId="@Model.PlayerMe.Id"
+           asp-route-SelectedSeasonId="@Model.SelectedSeasonId"
+           class="btn btn-sm btn-warning ms-3 text-nowrap">
+            <i class="bi bi-plus-circle"></i> M'affilier
+        </a>
+    </div>
+}
+
 <!-- Evolution mensuelle des points -->
 <h3 class="text-center my-4">Évolution mensuelle des points</h3>
 <canvas id="pointsChart" width="624" height="275"></canvas>
