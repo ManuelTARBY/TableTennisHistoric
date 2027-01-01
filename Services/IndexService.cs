@@ -249,35 +249,5 @@ namespace TableTennisHistoric.Services
 
             return data;
         }
-
-        public async Task CreateSeasonAutomaticallyAsync()
-        {
-            DateOnly today = DateOnly.FromDateTime(DateTime.Now);
-            DateOnly start, end, p1EndDate;
-
-            if (today.Month >= 9)
-            {
-                start = new DateOnly(today.Year, 9, 1);
-                end = new DateOnly(today.Year + 1, 8, 31);
-                p1EndDate = new DateOnly(today.Year + 1, 1, 1);
-            }
-            else
-            {
-                start = new DateOnly(today.Year - 1, 9, 1);
-                end = new DateOnly(today.Year, 8, 31);
-                p1EndDate = new DateOnly(today.Year, 1, 1);
-            }
-
-            var newSeason = new Season
-            {
-                Name = $"Saison {start.Year}-{end.Year}",
-                Start_date = start,
-                End_date = end,
-                Phase1_End_date = p1EndDate
-            };
-
-            _context.Season.Add(newSeason);
-            await _context.SaveChangesAsync();
-        }
     }
 }

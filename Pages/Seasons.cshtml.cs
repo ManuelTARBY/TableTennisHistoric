@@ -37,16 +37,6 @@ namespace TableTennisHistoric.Pages
         [BindProperty(SupportsGet = true)]
         public DateOnly? Phase1EndDate { get; set; }
 
-        //public async Task OnGetAsync()
-        //{
-        //    Seasons = await _seasonService.GetAllSeasonEditDTOAsync();
-        //    CreateForm = new SeasonDTO
-        //    {
-        //        Start_date = DateOnly.FromDateTime(DateTime.Now),
-        //        End_date = DateOnly.FromDateTime(DateTime.Now),
-        //        Phase1_End_date = DateOnly.FromDateTime(DateTime.Now)
-        //    };
-        //}
 
         public async Task OnGetAsync()
         {

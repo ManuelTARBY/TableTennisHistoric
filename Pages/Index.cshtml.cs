@@ -157,12 +157,6 @@ namespace TableTennisHistoric.Pages
             HasPlayerSeason = data.PlayerSeason != null;
         }
 
-        public async Task<IActionResult> OnPostCreateSeasonAutomaticallyAsync()
-        {
-            await _indexService.CreateSeasonAutomaticallyAsync();
-            return new JsonResult(new { success = true });
-        }
-
         public async Task<IActionResult> OnPostDeleteAsync(int matchId)
         {
             await _matchService.DeleteMatchAsync(matchId);
