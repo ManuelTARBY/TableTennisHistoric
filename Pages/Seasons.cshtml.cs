@@ -25,14 +25,49 @@ namespace TableTennisHistoric.Pages
         [BindProperty]
         public SeasonEditDTO EditForm { get; set; } = new();
 
+        [BindProperty(SupportsGet = true)]
+        public string? Name { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public DateOnly? StartDate { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public DateOnly? EndDate { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public DateOnly? Phase1EndDate { get; set; }
+
+        //public async Task OnGetAsync()
+        //{
+        //    Seasons = await _seasonService.GetAllSeasonEditDTOAsync();
+        //    CreateForm = new SeasonDTO
+        //    {
+        //        Start_date = DateOnly.FromDateTime(DateTime.Now),
+        //        End_date = DateOnly.FromDateTime(DateTime.Now),
+        //        Phase1_End_date = DateOnly.FromDateTime(DateTime.Now)
+        //    };
+        //}
+
         public async Task OnGetAsync()
         {
             Seasons = await _seasonService.GetAllSeasonEditDTOAsync();
+
+            var today = DateOnly.FromDateTime(DateTime.Now);
+
+            // Calcul automatique de la saison sportive en cours (1er sept -> 31 août)
+            var defaultStartYear = today.Month >= 9 ? today.Year : today.Year - 1;
+            var defaultEndYear = defaultStartYear + 1;
+
+            var startDate = StartDate ?? new DateOnly(defaultStartYear, 9, 1);
+
             CreateForm = new SeasonDTO
             {
-                Start_date = DateOnly.FromDateTime(DateTime.Now),
-                End_date = DateOnly.FromDateTime(DateTime.Now),
-                Phase1_End_date = DateOnly.FromDateTime(DateTime.Now)
+                Name = string.IsNullOrWhiteSpace(Name)
+                    ? $"Saison {defaultStartYear}-{defaultEndYear}"
+                    : Name,
+                Start_date = startDate,
+                End_date = EndDate ?? new DateOnly(defaultEndYear, 8, 31),
+                Phase1_End_date = Phase1EndDate ?? new DateOnly(startDate.Year, 12, 31)
             };
         }
 

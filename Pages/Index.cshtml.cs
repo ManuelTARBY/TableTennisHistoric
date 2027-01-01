@@ -24,7 +24,6 @@ namespace TableTennisHistoric.Pages
         public List<MatchDTO> MatchesDTO { get; set; } = new();
         public SeasonDTO? SeasonDTO { get; set; }
         public bool ShowSeasonModal { get; set; } = false;
-        public Season NewSeason { get; set; } = new();
         public PlayerSeason PlayerSeason { get; set; } = new();
         public decimal CounterOfVictory { get; set; } = 0;
         public decimal CounterOfVictoryWithSet { get; set; } = 0;
@@ -91,14 +90,22 @@ namespace TableTennisHistoric.Pages
                 }
                 else
                 {
+
                     var currentSeason = await _seasonService.GetCurrentSeasonAsync();
                     if (currentSeason == null)
                     {
+                        // Aucune saison pour la période actuelle → on ouvre la modale
+                        var isDismissed = HttpContext.Session.GetString("SeasonModalDismissed") == "true";
+                        if (!isDismissed)
+                        {
+                            ShowSeasonModal = true;
+                        }
+
+                        // On essaie quand même d'afficher une ancienne saison en arrière-plan si elle existe
                         currentSeason = seasons.FirstOrDefault();
                         if (currentSeason == null)
                         {
-                            ShowSeasonModal = true;
-                            return;
+                            return; // Base complètement vide : on s'arrête ici
                         }
                     }
                     SelectedSeasonId = currentSeason.Id;
@@ -107,7 +114,7 @@ namespace TableTennisHistoric.Pages
             }
             else
             {
-                var selectedSeason = seasons.First(s => s.Id == SelectedSeasonId);
+                var selectedSeason = seasons.FirstOrDefault(s => s.Id == SelectedSeasonId);
                 SeasonDTO = _seasonService.ConvertSeasonToSeasonDTO(selectedSeason);
                 HttpContext.Session.SetString("SelectedSeasonId", SelectedSeasonId.ToString());
             }
@@ -160,6 +167,12 @@ namespace TableTennisHistoric.Pages
         {
             await _matchService.DeleteMatchAsync(matchId);
             return RedirectToPage();
+        }
+
+        public IActionResult OnPostDismissSeasonModal()
+        {
+            HttpContext.Session.SetString("SeasonModalDismissed", "true");
+            return new JsonResult(new { success = true });
         }
     }
 }
