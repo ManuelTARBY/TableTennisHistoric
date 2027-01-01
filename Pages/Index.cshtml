@@ -93,128 +93,178 @@
     }
 
     <!-- Evolution mensuelle des points -->
-    <h3 class="text-center my-4">Évolution mensuelle des points</h3>
-    <canvas id="pointsChart" width="624" height="275"></canvas>
-
+    <div class="d-flex align-items-center justify-content-center my-4">
+        <button class="btn btn-sm btn-link text-dark p-0 me-2 btn-toggle-collapse"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-points-chart"
+                aria-expanded="true"
+                aria-controls="collapse-points-chart">
+            <i class="bi bi-chevron-down fs-4 align-middle icon-collapse d-inline-block"></i>
+        </button>
+        <h3 class="mb-0">Évolution mensuelle des points</h3>
+    </div>
+    <div id="collapse-points-chart" class="collapse show">
+        <canvas id="pointsChart" width="624" height="275"></canvas>
+    </div>
 
     <!-- Graphique en nuage de points du classement des adversaires affrontés dans le temps -->
-    <h3 class="text-center my-4">Nuage de points du classement des adversaires</h3>
-    <canvas id="opponentScatterChart" width="600" height="250"></canvas>
+    <div class="d-flex align-items-center justify-content-center my-4">
+        <button class="btn btn-sm btn-link text-dark p-0 me-2 btn-toggle-collapse"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-scatter-chart"
+                aria-expanded="true"
+                aria-controls="collapse-scatter-chart">
+            <i class="bi bi-chevron-down fs-4 align-middle icon-collapse d-inline-block"></i>
+        </button>
+        <h3 class="mb-0">Nuage de points du classement des adversaires</h3>
+    </div>
+    <div id="collapse-scatter-chart" class="collapse show">
+        <canvas id="opponentScatterChart" width="600" height="250"></canvas>
+    </div>
 
 
-    <h3 class="text-center my-4">Les matches de la @(Model.SeasonDTO?.Name.ToLower() ?? "saison")</h3>
-    <div class="my-3 fs-5">
-        <div class="d-flex justify-content-center align-items-center gap-4">
+    <div class="d-flex align-items-center justify-content-center my-4">
+        <button class="btn btn-sm btn-link text-dark p-0 me-2 btn-toggle-collapse"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-season-summary"
+                aria-expanded="true"
+                aria-controls="collapse-season-summary">
+            <i class="bi bi-chevron-down fs-4 align-middle icon-collapse d-inline-block"></i>
+        </button>
+        <h3 class="mb-0">Les matches de la @(Model.SeasonDTO?.Name.ToLower() ?? "saison")</h3>
+    </div>
+    <div id="collapse-season-summary" class="collapse show">
+        <div class="my-3 fs-5">
+            <div class="d-flex justify-content-center align-items-center gap-4">
+                <!-- victoryGauge, detailedResultsChart et les h4 des adversaires/victoires/défaites -->
+                <!-- Mini graphique à gauche -->
+                <div class="chart-container" style="max-width: 400px; width: 100%;">
+                    <canvas id="victoryGauge"></canvas>
+                </div>
 
-            <!-- Mini graphique à gauche -->
-            <div class="chart-container" style="max-width: 400px; width: 100%;">
-                <canvas id="victoryGauge"></canvas>
+                <!-- Camembert détaillé à droite -->
+                <div class="chart-container" style="max-width: 400px; width: 100%;">
+                    <canvas id="detailedResultsChart"></canvas>
+                </div>
+
+                <div style="max-width: 400px; width: 100%;">
+                    <!-- Adversaire le plus fort et le plus faible -->
+                    @{
+                        if (Model.MatchesDTO.Count == 0)
+                        {
+                            <h4>Adversaire le plus fort : -</h4>
+                            <h4>Adversaire le plus faible : -</h4>
+                        }
+                        else
+                        {
+                            var LargestPointGapBadge = Model.ResultLargestPointGap == "Victoire" ? "bg-success" : "bg-danger";
+                            var SmallestPointGapBadge = Model.ResultSmallestPointGap == "Victoire" ? "bg-success" : "bg-danger";
+                            <h4>
+                                Adversaire le plus fort :
+                                @(Model.LargestPointGap > 0 ? "+" : "")@Model.LargestPointGap.ToString("0.###") points
+                                <span class='badge @LargestPointGapBadge fs-6'>@Model.ResultLargestPointGap</span>
+                            </h4>
+                            <h4>
+                                Adversaire le plus faible :
+                                @(Model.SmallestPointGap > 0 ? "+" : "")@Model.SmallestPointGap.ToString("0.###") points
+                                <span class='badge @SmallestPointGapBadge fs-6'>@Model.ResultSmallestPointGap</span>
+                            </h4>
+                        }
+                    }
+                    <!-- Meilleure victoire et pire défaite -->
+                    @{
+
+                        if (Model.CounterOfVictory == 0)
+                        {
+                            <h4>Meilleure victoire : -</h4>
+                        }
+                        else
+                        {
+                            <h4>Meilleure victoire : @(Model.LargestPointGapWithVictory > 0 ? "+" : "")@Model.LargestPointGapWithVictory.ToString("0.###") points</h4>
+                        }
+                    }
+                    @{
+                        if (Model.CounterOfDefeat == 0)
+                        {
+                            <h4>Pire défaite : -</h4>
+                        }
+                        else
+                        {
+                            <h4>Pire défaite : @(Model.SmallestPointGapWithDefeat > 0 ? "+" : "")@Model.SmallestPointGapWithDefeat.ToString("0.###") points</h4>
+                        }
+                    }
+                </div>
+
             </div>
-
-            <!-- Camembert détaillé à droite -->
-            <div class="chart-container" style="max-width: 400px; width: 100%;">
-                <canvas id="detailedResultsChart"></canvas>
-            </div>
-
-            <div style="max-width: 400px; width: 100%;">
-                <!-- Adversaire le plus fort et le plus faible -->
-                @{
-                    if (Model.MatchesDTO.Count == 0)
-                    {
-                        <h4>Adversaire le plus fort : -</h4>
-                        <h4>Adversaire le plus faible : -</h4>
-                    }
-                    else
-                    {
-                        var LargestPointGapBadge = Model.ResultLargestPointGap == "Victoire" ? "bg-success" : "bg-danger";
-                        var SmallestPointGapBadge = Model.ResultSmallestPointGap == "Victoire" ? "bg-success" : "bg-danger";
-                        <h4>
-                            Adversaire le plus fort :
-                            @(Model.LargestPointGap > 0 ? "+" : "")@Model.LargestPointGap.ToString("0.###") points
-                            <span class='badge @LargestPointGapBadge fs-6'>@Model.ResultLargestPointGap</span>
-                        </h4>
-                        <h4>
-                            Adversaire le plus faible :
-                            @(Model.SmallestPointGap > 0 ? "+" : "")@Model.SmallestPointGap.ToString("0.###") points
-                            <span class='badge @SmallestPointGapBadge fs-6'>@Model.ResultSmallestPointGap</span>
-                        </h4>
-                    }
-                }
-                <!-- Meilleure victoire et pire défaite -->
-                @{
-
-                    if (Model.CounterOfVictory == 0)
-                    {
-                        <h4>Meilleure victoire : -</h4>
-                    }
-                    else
-                    {
-                        <h4>Meilleure victoire : @(Model.LargestPointGapWithVictory > 0 ? "+" : "")@Model.LargestPointGapWithVictory.ToString("0.###") points</h4>
-                    }
-                }
-                @{
-                    if (Model.CounterOfDefeat == 0)
-                    {
-                        <h4>Pire défaite : -</h4>
-                    }
-                    else
-                    {
-                        <h4>Pire défaite : @(Model.SmallestPointGapWithDefeat > 0 ? "+" : "")@Model.SmallestPointGapWithDefeat.ToString("0.###") points</h4>
-                    }
-                }
-            </div>
-
         </div>
     </div>
 
-    <div class="d-flex justify-content-center align-items-start gap-5">
 
-        <!-- Résultats par nombre de sets -->
-        <div class="text-center col-6">
-            <div class="row mt-4">
-                <div class="col-md-6">
-                    <canvas id="victorySetsChart" style="max-width: 100%; height: 190px;"></canvas>
+    <div class="d-flex align-items-center justify-content-center my-4">
+        <button class="btn btn-sm btn-link text-dark p-0 me-2 btn-toggle-collapse"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-sets-opponent"
+                aria-expanded="true"
+                aria-controls="collapse-sets-opponent">
+            <i class="bi bi-chevron-down fs-4 align-middle icon-collapse d-inline-block"></i>
+        </button>
+        <h3 class="mb-0">Détail par sets et par classement</h3>
+    </div>
+    <div id="collapse-sets-opponent" class="collapse show">
+        <div class="d-flex justify-content-center align-items-start gap-5">
+            <!-- victorySetsChart, defeatSetsChart et opponentChart -->
+            <!-- Résultats par nombre de sets -->
+            <div class="text-center col-6">
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <canvas id="victorySetsChart" style="max-width: 100%; height: 190px;"></canvas>
+                    </div>
+
+                    <div class="col-md-6">
+                        <canvas id="defeatSetsChart" style="max-width: 100%; height: 190px;"></canvas>
+                    </div>
                 </div>
+                @{
+                    // Extrait les clés
+                    var setLabels = Model.VictoriesNbOfSets.Keys.OrderBy(k => k).ToList();
 
-                <div class="col-md-6">
-                    <canvas id="defeatSetsChart" style="max-width: 100%; height: 190px;"></canvas>
+                    // Répartition des victoires selon le nombre de sets
+                    var victoriesPercent = setLabels
+                    .Select(k => Model.CounterOfVictoryWithSet == 0 ? 0 : Math.Round((decimal)Model.VictoriesNbOfSets[k] / Model.CounterOfVictoryWithSet * 100, 1))
+                    .ToList();
+
+                    // Répartition des défaites selon le nombre de sets
+                    var defeatsPercent = setLabels
+                    .Select(k => Model.CounterOfDefeatWithSet == 0 ? 0 : Math.Round((decimal)Model.DefeatsNbOfSets[k] / Model.CounterOfDefeatWithSet * 100, 1))
+                    .ToList();
+
+                }
+            </div>
+
+            <!-- Distribution des adversaires -->
+            <div class="text-center col-6">
+                <div class="mt-4">
+                    <canvas id="opponentChart" style="max-width: 100%; height: 190px;"></canvas>
                 </div>
             </div>
+
             @{
-                // Extrait les clés
-                var setLabels = Model.VictoriesNbOfSets.Keys.OrderBy(k => k).ToList();
-
-                // Répartition des victoires selon le nombre de sets
-                var victoriesPercent = setLabels
-                .Select(k => Model.CounterOfVictoryWithSet == 0 ? 0 : Math.Round((decimal)Model.VictoriesNbOfSets[k] / Model.CounterOfVictoryWithSet * 100, 1))
+                var opponentLabels = Model.VictoryDistributionOrdered.Keys.ToList();
+                var victoryValues = Model.VictoryDistributionOrdered.Values
+                .Select(v => v)
                 .ToList();
-
-                // Répartition des défaites selon le nombre de sets
-                var defeatsPercent = setLabels
-                .Select(k => Model.CounterOfDefeatWithSet == 0 ? 0 : Math.Round((decimal)Model.DefeatsNbOfSets[k] / Model.CounterOfDefeatWithSet * 100, 1))
+                var defeatValues = Model.DefeatDistributionOrdered.Values
+                .Select(v => v)
                 .ToList();
-
             }
+
         </div>
-
-        <!-- Distribution des adversaires -->
-        <div class="text-center col-6">
-            <div class="mt-4">
-                <canvas id="opponentChart" style="max-width: 100%; height: 190px;"></canvas>
-            </div>
-        </div>
-
-        @{
-            var opponentLabels = Model.VictoryDistributionOrdered.Keys.ToList();
-            var victoryValues = Model.VictoryDistributionOrdered.Values
-            .Select(v => v)
-            .ToList();
-            var defeatValues = Model.DefeatDistributionOrdered.Values
-            .Select(v => v)
-            .ToList();
-        }
-
     </div>
+
 
     <!-- Tableau des matchs joués sur la saison sélectionnée -->
     <table class="table table-striped mt-5">
@@ -453,24 +503,24 @@
             const scatterData = [
             @foreach (var match in Model.MatchesDTO)
             {
-                            var dateTime = match.Date_of_match.ToDateTime(TimeOnly.MinValue);
-                            var color = match.Result switch
-                            {
-                                            MatchDTO.MatchResult.V => "rgba(40, 167, 69, 0.8)",
-                                            MatchDTO.MatchResult.D => "rgba(220, 53, 69, 0.8)",
-                                            MatchDTO.MatchResult.F => "rgba(108, 117, 125, 0.8)",
-                                            _ => "rgba(54, 162, 235, 0.8)"
-                            };
+                                    var dateTime = match.Date_of_match.ToDateTime(TimeOnly.MinValue);
+                                    var color = match.Result switch
+                                    {
+                                                            MatchDTO.MatchResult.V => "rgba(40, 167, 69, 0.8)",
+                                                            MatchDTO.MatchResult.D => "rgba(220, 53, 69, 0.8)",
+                                                            MatchDTO.MatchResult.F => "rgba(108, 117, 125, 0.8)",
+                                                            _ => "rgba(54, 162, 235, 0.8)"
+                                    };
 
-                            <text>
-                            {
-                                x: new Date("@dateTime.ToString("yyyy-MM-ddTHH:mm:ss")"),
-                                y: @match.Opponent_points_at_match.ToString(CultureInfo.InvariantCulture),
-                                backgroundColor: "@color",
-                                borderColor: "@color",
-                                result: "@match.Result"
-                            },
-                            </text>
+                                    <text>
+                                    {
+                                        x: new Date("@dateTime.ToString("yyyy-MM-ddTHH:mm:ss")"),
+                                        y: @match.Opponent_points_at_match.ToString(CultureInfo.InvariantCulture),
+                                        backgroundColor: "@color",
+                                        borderColor: "@color",
+                                        result: "@match.Result"
+                                    },
+                                    </text>
             }
             ];
 
@@ -962,31 +1012,30 @@
         </div>
 
     }
-    @section Scripts {
+}
 
-        <!-- Suppression d'un match -->
-        <script>
-            const deleteModal = document.getElementById('deleteModal');
-            if (deleteModal) {
-                deleteModal.addEventListener('show.bs.modal', event => {
-                    const button = event.relatedTarget; // Bouton qui a déclenché la modale
-                    const matchId = button.getAttribute('data-bs-matchid');
-                    const opponent = button.getAttribute('data-bs-opponent');
+@section Scripts {
+    <!-- Suppression d'un match -->
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', event => {
+                const button = event.relatedTarget;
+                const matchId = button.getAttribute('data-bs-matchid');
+                const opponent = button.getAttribute('data-bs-opponent');
 
-                    // Mise à jour des champs de la modale
-                    const modalInput = deleteModal.querySelector('#modalMatchId');
-                    const modalOpponentText = deleteModal.querySelector('#opponentName');
+                const modalInput = deleteModal.querySelector('#modalMatchId');
+                const modalOpponentText = deleteModal.querySelector('#opponentName');
 
-                    modalInput.value = matchId;
-                    modalOpponentText.textContent = opponent;
-                });
-            }
-        </script>
-    }
+                modalInput.value = matchId;
+                modalOpponentText.textContent = opponent;
+            });
+        }
+    </script>
 
+    <!-- Modale saison + redimensionnement des graphiques repliables -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-
             // Ouvre la modale si ShowSeasonModal = true côté PageModel
             var showModal = @Model.ShowSeasonModal.ToString().ToLower();
 
@@ -999,18 +1048,28 @@
             }
 
             // Bouton "Ne plus afficher"
-            document.getElementById("dismissSeasonBtn").addEventListener("click", function () {
-            var token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+            const dismissBtn = document.getElementById("dismissSeasonBtn");
+            if (dismissBtn) {
+                dismissBtn.addEventListener("click", function () {
+                    var token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
 
-            fetch('?handler=DismissSeasonModal', {
-                method: 'POST',
-                headers: {
-                    'RequestVerificationToken': token,
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: `__RequestVerificationToken=${encodeURIComponent(token)}`
+                    fetch('?handler=DismissSeasonModal', {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: `__RequestVerificationToken=${encodeURIComponent(token)}`
+                    });
+                });
+            }
+
+            // Redimensionne les graphiques Chart.js quand un bloc est déplié
+            document.querySelectorAll('[id^="collapse-"]').forEach(el => {
+                el.addEventListener('shown.bs.collapse', () => {
+                    window.dispatchEvent(new Event('resize'));
+                });
             });
-        });
         });
     </script>
 }
